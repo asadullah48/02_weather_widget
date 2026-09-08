@@ -17,6 +17,12 @@ import { Button } from "@/components/ui/button";
 // Import icons from the Lucide React library
 import { CloudIcon, MapPinIcon, ThermometerIcon } from "lucide-react";
 
+// Pure copy-formatting helpers, unit tested in lib/weather-utils.test.ts
+import {
+  getLocationMessage,
+  getTemperatureMessage,
+  getWeatherMessage,
+} from "@/lib/weather-utils";
 
 // Define a TypeScript interface for weather data
 interface WeatherData {
@@ -72,60 +78,6 @@ export default function WeatherWidget() {
     }
   };
 
-  // Function to get a temperature message based on the temperature value and unit
-  function getTemperatureMessage(temperature: number, unit: string): string {
-    if (unit === "C") {
-      if (temperature < 0) {
-        return `It's freezing at ${temperature}°C! Bundle up!`;
-      } else if (temperature < 10) {
-        return `It's quite cold at ${temperature}°C. Wear warm clothes.`;
-      } else if (temperature < 20) {
-        return `The temperature is ${temperature}°C. Comfortable for a light jacket.`;
-      } else if (temperature < 30) {
-        return `It's a pleasant ${temperature}°C. Enjoy the nice weather!`;
-      } else {
-        return `It's hot at ${temperature}°C. Stay hydrated!`;
-      }
-    } else {
-      // Placeholder for other temperature units (e.g., Fahrenheit)
-      return `${temperature}°${unit}`;
-    }
-  }
-
-  // Function to get a weather message based on the weather description
-  function getWeatherMessage(description: string): string {
-    switch (description.toLowerCase()) {
-      case "sunny":
-        return "It's a beautiful sunny day!";
-      case "partly cloudy":
-        return "Expect some clouds and sunshine.";
-      case "cloudy":
-        return "It's cloudy today.";
-      case "overcast":
-        return "The sky is overcast.";
-      case "rain":
-        return "Don't forget your umbrella! It's raining.";
-      case "thunderstorm":
-        return "Thunderstorms are expected today.";
-      case "snow":
-        return "Bundle up! It's snowing.";
-      case "mist":
-        return "It's misty outside.";
-      case "fog":
-        return "Be careful, there's fog outside.";
-      default:
-        return description; // Default to returning the description as-is
-    }
-  }
-
-  // Function to get a location message based on the current time
-  function getLocationMessage(location: string): string {
-    const currentHour = new Date().getHours();
-    const isNight = currentHour >= 18 || currentHour < 6; // Determine if it's night time
-
-    return ` ${location} ${isNight ? "at Night" : "During the Day"}`;
-  }
-
   // JSX return statement rendering the weather widget UI
   return (
     <div className="flex justify-center items-center h-screen">
@@ -170,13 +122,15 @@ export default function WeatherWidget() {
               </div>
               {/* Display weather description message with icon */}
               <div className="flex items-center gap-2">
-                <CloudIcon className="w-6 h-6 " />
+                <CloudIcon className="w-6 h-6" />
                 <div>{getWeatherMessage(weather.description)}</div>
               </div>
               {/* Display location message with icon */}
               <div className="flex items-center gap-2">
-                <MapPinIcon className="w-6 h-6 " />
-                <div>{getLocationMessage(weather.location)}</div>
+                <MapPinIcon className="w-6 h-6" />
+                <div>
+                  {getLocationMessage(weather.location, new Date().getHours())}
+                </div>
               </div>
             </div>
           )}
